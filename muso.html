@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Moi University - Student Leadership Elections 2026</title>
+<style>
+:root {
+  --primary: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  --success: linear-gradient(135deg,#10b981,#059669);
+  --danger: linear-gradient(135deg,#ef4444,#dc2626);
+  --card-bg: rgba(255,255,255,0.95);
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:system-ui,-apple-system,sans-serif;background:#e0f2fe;color:var(--text-primary);line-height:1.6;min-height:100vh;}
+.container{max-width:1200px;margin:auto;padding:20px;}
+.glass{background:var(--card-bg);backdrop-filter:blur(15px);border-radius:25px;box-shadow:0 15px 40px rgba(0,0,0,0.1);border:1px solid rgba(255,255,255,0.2);}
+.header{text-align:center;padding:40px 30px;margin-bottom:30px;}
+.header h1{font-size:clamp(2em,6vw,3em);background: var(--primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;margin-bottom:15px;}
+.status-badge{display:inline-flex;align-items:center;gap:8px;padding:12px 25px;border-radius:50px;font-weight:700;font-size:1.1em;}
+.status-open{background: var(--success); color:white;}
+.status-closed{background: var(--danger); color:white;}
+.position-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:25px;margin-bottom:40px;}
+.position{padding:20px;transition:all 0.3s ease;}
+.position:hover{transform: translateY(-5px);}
+.position h2{color:var(--text-primary);margin-bottom:15px;font-size:1.6em;display:flex;align-items:center;gap:10px;font-weight:700;}
+.position-status{padding:6px 15px;border-radius:25px;font-size:0.85em;font-weight:600;margin-left:auto;}
+.candidates{display:flex;flex-direction:column;gap:15px;}
+.candidate-card{background:white;padding:15px;border-radius:15px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.08);position:relative;transition:all 0.3s;}
+.candidate-card:hover{transform: translateY(-4px) scale(1.02);box-shadow:0 15px 40px rgba(0,0,0,0.15);}
+.candidate-card.voted{border-top-color:#10b981 !important;box-shadow:0 0 0 4px rgba(16,185,129,0.2);}
+.candidate-name{font-size:1.25em;font-weight:700;margin-bottom:10px;}
+.candidate-manifesto{color:var(--text-secondary);font-size:0.95em;margin-bottom:15px;line-height:1.5;min-height:60px;padding:10px;background:#f8fafc;border-radius:10px;border-left:4px solid #e2e8f0;}
+.vote-button{width:100%;padding:15px;background: var(--primary);color:white;border:none;border-radius:12px;font-weight:700;font-size:1em;cursor:pointer;transition:all 0.3s;box-shadow:0 8px 25px rgba(102,126,234,0.4);}
+.vote-button:hover:not(:disabled){transform: translateY(-3px);box-shadow:0 12px 35px rgba(102,126,234,0.6);}
+.vote-button:disabled{background:#9ca3af;cursor:not-allowed;transform:none;box-shadow:none;}
+.submit-vote{width:100%;padding:12px;background:#3b82f6;color:white;border:none;border-radius:12px;font-weight:700;margin-top:10px;cursor:pointer;transition:all 0.3s;}
+.submit-vote:hover{transform: translateY(-2px);}
+.results-bar{background:#f1f5f9;height:14px;border-radius:8px;margin:10px 0;overflow:hidden;position:relative;}
+.results-fill{height:100%;background:linear-gradient(270deg,#10b981,#3b82f6,#10b981);background-size:600% 600%;animation:gradientMove 3s ease infinite;transition:width 1s;}
+.results-fill::after{content: attr(data-percent);position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:0.8em;font-weight:700;color:white;text-shadow:0 1px 3px rgba(0,0,0,0.5);}
+@keyframes gradientMove{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.chat-section{margin-top:30px;padding:15px;max-height:250px;}
+.chat-container{background:#f8fafc;border-radius:15px;padding:15px;border:2px solid #e2e8f0;max-height:200px;overflow-y:auto;}
+.chat-message{background:white;padding:10px 12px;border-radius:12px;margin-bottom:8px;box-shadow:0 5px 15px rgba(0,0,0,0.05);}
+.message-time{font-size:0.7em;color: var(--text-secondary);margin-top:3px;text-align:right;}
+footer{position:relative;text-align:center;padding:40px 20px;color: rgba(0,0,0,0.6);}
+.footer-admin{position:absolute;bottom:15px;right:15px;font-size:2em;cursor:pointer;}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#10b981;color:white;padding:15px 30px;border-radius:25px;font-weight:600;box-shadow:0 15px 40px rgba(0,0,0,0.2);z-index:1000;animation:toastIn 0.4s;}
+@keyframes toastIn{from{transform:translateX(-50%) translateY(100px);opacity:0;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;justify-content:center;align-items:flex-start;padding-top:40px;z-index:10000;}
+.modal-content{background:white;border-radius:20px;width:90%;max-width:900px;padding:20px;max-height:90%;overflow-y:auto;}
+.modal-content h2{margin-bottom:15px;}
+.modal-content button{margin:5px; padding:8px 18px;border:none;border-radius:10px;cursor:pointer;}
+.contact-btn{position:fixed;bottom:20px;left:20px;background:#25D366;color:white;padding:12px 20px;border-radius:20px;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="header glass">
+<h1>🗳️ Moi University</h1>
+<h2>Annex Campus</h2>
+
+<h3>Student Leadership Elections 2026 Quickpoll</h3>
+<div id="globalStatus" class="status-badge status-open">🟢 Voting is LIVE - One Vote Per Position</div>
+</header>
+
+<div id="votingPositions" class="position-grid"></div>
+
+<div class="chat-section glass">
+<div class="chat-container" id="chatContainer"></div>
+<div style="display:flex;margin-top:5px;gap:8px;">
+<input type="text" id="chatInput" placeholder="Send your thoughts..." style="flex:1;padding:8px 10px;border-radius:12px;border:1px solid #e2e8f0;">
+<button id="sendChatBtn" style="padding:8px 15px;background:#10b981;color:white;border:none;border-radius:12px;font-weight:700;cursor:pointer;">Send</button>
+</div>
+</div>
+
+<footer>
+<p>👨‍💻 Powered by zozabooi©2026</p>
+<span class="footer-admin" onclick="promptAdmin()">.</span>
+</footer>
+
+<a class="contact-btn" href="https://wa.me/254799008884?text=Hello%20Zozabooi" target="_blank">Contact zozabooi</a>
+</div>
+
+<div id="adminModal" class="modal">
+<div class="modal-content">
+<h2>🔧 TotalMan 💀</h2>
+<button onclick="closeAdmin()" style="background:#ef4444;color:white;">Close</button>
+<div style="margin-top:15px;">
+<button onclick="addPosition()" style="background:#6366f1;color:white;">➕ Add Position</button>
+<button onclick="addCandidate()" style="background:#3b82f6;color:white;">➕ Add Candidate</button>
+<button onclick="resetVotes()" style="background:#f59e0b;color:white;">🔄 Reset Votes</button>
+</div>
+<div id="adminList" style="margin-top:20px;"></div>
+</div>
+</div>
+
+<script>
+// Data persistence
+const APP={positions:['academic','sports','welfare'],data:{},voterToken:localStorage.getItem('moi_voter_token')||`voter_${Date.now()}_${Math.random().toString(36).substr(2,9)}`,hasVoted:{},selectedVote:{}};
+localStorage.setItem('moi_voter_token',APP.voterToken);
+if(localStorage.getItem('electionData')) APP.data=JSON.parse(localStorage.getItem('electionData'));
+APP.positions.forEach(p=>{if(!APP.data[p]) APP.data[p]={name:p.charAt(0).toUpperCase()+p.slice(1)+' Delegate',open:true,candidates:[]};});
+
+// Render positions
+function renderPositions(){
+const container=document.getElementById('votingPositions');container.innerHTML='';
+APP.positions.forEach(pos=>{
+const posData=APP.data[pos];
+if(!posData.candidates.length){container.innerHTML+=`<div class="position glass"><h2>${posData.name}<span class="position-status status-closed">No Candidates</span></h2></div>`;return;}
+const totalVotes=posData.candidates.reduce((sum,c)=>sum+(c.votes||0),0);
+let html=`<section class="position glass"><h2>${posData.name}<span class="position-status ${posData.open?'status-open':'status-closed'}">${posData.open?'🟢 OPEN':'🔴 CLOSED'}</span></h2><div class="candidates">`;
+posData.candidates.forEach(c=>{
+const votes=c.votes||0;const percent=totalVotes?((votes/totalVotes)*100):0;const selectedVote=APP.selectedVote[pos];const voted=APP.hasVoted[pos];
+html+=`<article class="candidate-card ${selectedVote===c.id?'voted':''}">
+<h3 class="candidate-name">${c.name}</h3>
+<div class="candidate-manifesto">${c.manifesto||'No manifesto available'}</div>
+<div class="vote-stats">${votes} votes</div>`;
+if(posData.open&&!voted) html+=`<button class="vote-button" data-pos="${pos}" data-id="${c.id}">${selectedVote===c.id?'✅ Selected':'🗳️ Select'}</button>`;
+else if(voted) html+=`<div class="vote-button" style="background:#10b981;cursor:default;">✅ Already Voted</div>`;
+html+=`<div class="results-bar"><div class="results-fill" style="width:${Math.max(percent,2)}%" data-percent="${percent.toFixed(1)}%"></div></div>`;
+html+='</article>';
+});
+html+='</div>';
+if(posData.open && !APP.hasVoted[pos] && APP.selectedVote[pos]) html+=`<button class="submit-vote" data-pos="${pos}">Submit Vote</button>`;
+html+='</section>';
+container.innerHTML+=html;
+});
+localStorage.setItem('electionData',JSON.stringify(APP.data));
+}
+
+// Vote selection & submission
+document.addEventListener('click', e=>{
+// Select candidate
+if(e.target.matches('.vote-button') && !e.target.classList.contains('submitted')){
+  const pos = e.target.dataset.pos;
+  const id = e.target.dataset.id;
+  APP.selectedVote[pos] = id;
+  renderPositions();
+}
+// Submit vote
+if(e.target.matches('.submit-vote')){
+  const pos = e.target.dataset.pos;
+  const id = APP.selectedVote[pos];
+  if(!id) return showToast('⚠️ Select a candidate first','error');
+  const candidate = APP.data[pos].candidates.find(c=>c.id===id);
+  if(candidate){
+    candidate.votes = (candidate.votes||0)+1;
+    APP.hasVoted[pos] = true;
+    delete APP.selectedVote[pos];
+    showToast('🎉 Vote submitted!');
+    renderPositions();
+  }
+}
+});
+
+// Chat
+const chatContainer=document.getElementById('chatContainer');
+function renderChat(){chatContainer.innerHTML='';if(!APP.data.chat) APP.data.chat=[];APP.data.chat.slice(-50).forEach(m=>{
+chatContainer.innerHTML+=`<div class="chat-message"><div>${m.message}</div><div class="message-time">${new Date(m.timestamp).toLocaleString()}</div></div>`;
+});chatContainer.scrollTop=chatContainer.scrollHeight;}
+document.getElementById('chatInput').addEventListener('keypress',e=>{if(e.key==='Enter') sendMessage();});
+document.getElementById('sendChatBtn').addEventListener('click',sendMessage);
+function sendMessage(){
+const val=document.getElementById('chatInput').value.trim();
+if(!val) return;
+APP.data.chat.push({message:val,timestamp:Date.now()});
+document.getElementById('chatInput').value='';
+renderChat();
+localStorage.setItem('electionData',JSON.stringify(APP.data));
+showToast('💬 Message sent!');
+}
+
+// Admin
+function promptAdmin(){
+const pwd=prompt('Enter admin password:');
+if(pwd==='zoza2026') openAdmin(); else showToast('❌ Wrong password','error');
+}
+function openAdmin(){document.getElementById('adminModal').style.display='flex';renderAdmin();}
+function closeAdmin(){document.getElementById('adminModal').style.display='none';}
+function renderAdmin(){
+const list=document.getElementById('adminList');list.innerHTML='';
+APP.positions.forEach(pos=>{
+const posData=APP.data[pos];
+list.innerHTML+=`<h3>${posData.name} <button onclick="toggleVoting('${pos}')" style="background:#6366f1;color:white;">${posData.open?'🔴 Close Voting':'🟢 Open Voting'}</button> <button onclick="removePosition('${pos}')" style="background:#ef4444;color:white;">Remove Position</button></h3>`;
+posData.candidates.forEach((c,i)=>{
+list.innerHTML+=`<div style="margin-bottom:10px;">${c.name} - ${c.votes} votes
+<button onclick="removeCandidate('${pos}',${i})" style="background:#ef4444;color:white;">Remove</button>
+<button onclick="adjustVotes('${pos}',${i},true)" style="background:#10b981;color:white;">➕ Add Votes</button>
+<button onclick="adjustVotes('${pos}',${i},false)" style="background:#f59e0b;color:white;">➖ Remove Votes</button></div>`;
+});
+});
+}
+
+function addPosition(){const p=prompt('Enter position name').toLowerCase();if(!p||APP.positions.includes(p)) return showToast('⚠️ Invalid or duplicate','error');APP.positions.push(p);APP.data[p]={name:p.charAt(0).toUpperCase()+p.slice(1),open:true,candidates:[]};renderAdmin();renderPositions();showToast('✅ Position added');}
+function removePosition(pos){APP.positions=APP.positions.filter(p=>p!==pos);delete APP.data[pos];renderAdmin();renderPositions();showToast('🗑️ Position removed');}
+function addCandidate(){const pos=prompt('Position for candidate').toLowerCase();if(!APP.positions.includes(pos)) return showToast('⚠️ Invalid','error');const name=prompt('Candidate name');const manifesto=prompt('Candidate manifesto');if(!name)return;APP.data[pos].candidates.push({id:Date.now().toString(),name,manifesto,votes:0});renderAdmin();renderPositions();showToast('✅ Candidate added');}
+function removeCandidate(pos,index){APP.data[pos].candidates.splice(index,1);renderAdmin();renderPositions();showToast('🗑️ Candidate removed');}
+function resetVotes(){APP.positions.forEach(pos=>{APP.data[pos].candidates.forEach(c=>c.votes=0);APP.hasVoted[pos]=false;});renderPositions();showToast('🔄 Votes reset');}
+function adjustVotes(pos,index,isAdd){
+const candidate=APP.data[pos].candidates[index];
+let max=isAdd?150:candidate.votes;
+if(max<=0) return showToast('⚠️ Cannot remove votes','error');
+const amount=parseInt(prompt(`Enter number of votes to ${isAdd?'add':'remove'} (max ${max})`,1));
+if(isNaN(amount)||amount<1||amount>max) return showToast('⚠️ Invalid','error');
+candidate.votes=isAdd?candidate.votes+amount:candidate.votes-amount;
+renderAdmin();renderPositions();showToast(`✅ Votes ${isAdd?'added':'removed'}`);
+}
+function toggleVoting(pos){APP.data[pos].open=!APP.data[pos].open;renderAdmin();renderPositions();showToast(`✅ Voting ${APP.data[pos].open?'opened':'closed'} for ${APP.data[pos].name}`);}
+function showToast(msg,type='success'){const t=document.createElement('div');t.className='toast';t.textContent=msg;t.style.background=type==='success'?'#10b981':type==='error'?'#ef4444':'#3b82f6';document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+// Init
+renderPositions();
+renderChat();
+</script>
+</body>
+</html>
